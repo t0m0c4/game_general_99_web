@@ -2,6 +2,10 @@
 
 A faithful, zero-dependency **HTML5 Canvas & JavaScript** port of the Qt 6 (C++20) edition of ***The General*** (*«Генерал»*, 1999).
 
+This is an HTML5 port of a Qt6 game https://github.com/t0m0c4/game_general_1999 
+
+Live demo can be accessed at https://t0m0c4.github.io/game_general_99_web/
+
 ## Quick Start
 
 Because the app has **zero build steps and zero external dependencies**, you can launch it either way:

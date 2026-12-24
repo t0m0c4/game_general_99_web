@@ -6,6 +6,9 @@ This is an HTML5 port of a Qt6 game https://github.com/t0m0c4/game_general_1999
 
 Live demo can be accessed at https://t0m0c4.github.io/game_general_99_web/
 
+<img width="1745" height="1145" alt="image" src="https://github.com/user-attachments/assets/4df3b91b-9742-4073-a872-81ec8df44061" />
+
+
 ## Quick Start
 
 Because the app has **zero build steps and zero external dependencies**, you can launch it either way:

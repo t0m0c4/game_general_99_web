@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The General — Modern HTML5 Edition</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Menu Bar -->
+    <header class="menubar" role="menubar">
+      <div class="menu-group">
+        <div class="menu-item" data-menu="game">
+          <button type="button" class="menu-trigger">Game</button>
+          <div class="menu-dropdown">
+            <button type="button" data-action="new-game"><span>New Campaign...</span><kbd>Alt+N</kbd></button>
+            <button type="button" data-action="save-game"><span>Save Game (.json)...</span><kbd>Ctrl+S</kbd></button>
+            <button type="button" data-action="load-game"><span>Load Game (.json)...</span><kbd>Ctrl+O</kbd></button>
+            <div class="menu-sep"></div>
+            <button type="button" data-action="quick-save"><span>Quick Save (Browser)</span></button>
+            <button type="button" data-action="quick-load"><span>Quick Load (Browser)</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" data-action="end-turn"><span>End Turn</span><kbd>F9</kbd></button>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="view">
+          <button type="button" class="menu-trigger">View</button>
+          <div class="menu-dropdown">
+            <div class="menu-heading">Color Scheme</div>
+            <button type="button" data-action="set-theme-dark">
+              <span><span class="menu-check" data-theme-check="dark">✓</span> Dark</span>
+            </button>
+            <button type="button" data-action="set-theme-light">
+              <span><span class="menu-check" data-theme-check="light"></span> Light</span>
+            </button>
+            <button type="button" data-action="set-theme-colorblind">
+              <span><span class="menu-check" data-theme-check="colorblind"></span> Colorblind-Safe</span>
+            </button>
+            <button type="button" data-action="set-theme-bw">
+              <span><span class="menu-check" data-theme-check="bw"></span> Black &amp; White</span>
+            </button>
+            <div class="menu-sep"></div>
+            <button type="button" data-action="toggle-arrows">
+              <span><span id="menu-arrows-check" class="menu-check">✓</span> Show Battle &amp; Order Arrows</span>
+            </button>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="help">
+          <button type="button" class="menu-trigger">Help</button>
+          <div class="menu-dropdown">
+            <button type="button" data-action="show-help"><span>How to Play</span></button>
+            <button type="button" data-action="show-about"><span>About The General</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menubar-right">
+        <span id="god-badge" class="god-badge hidden">GOD MODE</span>
+        <button type="button" class="menubar-pill" data-action="new-game" title="Start a new campaign">New</button>
+        <button type="button" class="menubar-pill" data-action="save-game" title="Save campaign JSON (Ctrl+S)">Save</button>
+        <button type="button" class="menubar-pill" data-action="load-game" title="Load campaign JSON (Ctrl+O)">Load</button>
+        <select id="theme-select" class="menubar-select" aria-label="Color Scheme" title="Color Scheme">
+          <option value="dark">Theme: Dark</option>
+          <option value="light">Theme: Light</option>
+          <option value="colorblind">Theme: Colorblind-Safe</option>
+          <option value="bw">Theme: Black &amp; White</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Hidden file input for loading JSON saves -->
+    <input type="file" id="load-file-input" accept=".json,application/json" class="hidden" />
+
+    <!-- Top KPI Bar -->
+    <section class="kpi-bar" aria-label="Empire Overview">
+      <div class="kpi-cards">
+        <div class="kpi-card">
+          <div class="kpi-title">YEAR</div>
+          <div class="kpi-value" id="kpi-year">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">TREASURY</div>
+          <div class="kpi-value" id="kpi-money">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">GRAIN / PRICE</div>
+          <div class="kpi-value" id="kpi-grain">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">TERRITORY</div>
+          <div class="kpi-value" id="kpi-land">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">POPULATION</div>
+          <div class="kpi-value" id="kpi-pop">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">ARMY</div>
+          <div class="kpi-value" id="kpi-army">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">SCIENCE</div>
+          <div class="kpi-value" id="kpi-science">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">NATIONS</div>
+          <div class="kpi-value" id="kpi-alive">-</div>
+        </div>
+      </div>
+
+      <button type="button" id="btn-end-turn" class="btn btn-primary btn-end-turn">
+        End Turn (F9) ▸
+      </button>
+    </section>
+
+    <!-- Main Workspace Splitter -->
+    <main class="workspace" id="workspace">
+      <!-- Left Pane: Map + Nation Inspector -->
+      <div class="pane-left" id="pane-left">
+        <div class="map-container" id="map-container">
+          <canvas id="world-map-canvas"></canvas>
+          <div id="map-tooltip" class="map-tooltip hidden"></div>
+        </div>
+
+        <div class="inspector-card" id="nation-inspector">
+          <div class="inspector-text">
+            <div class="inspector-title" id="inspector-title">-</div>
+            <div class="inspector-body" id="inspector-body">-</div>
+          </div>
+          <button type="button" id="btn-quick-attack" class="btn btn-danger hidden">
+            Prepare Attack ⚔
+          </button>
+        </div>
+      </div>
+
+      <!-- Draggable Splitter Handle -->
+      <div class="splitter-h" id="main-splitter" title="Drag to resize panels"></div>
+
+      <!-- Right Pane: Tabbed Command Deck -->
+      <div class="pane-right" id="pane-right">
+        <nav class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" data-tab="economy" title="Economy (1)">Economy</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="generals" title="Generals (2)">Generals</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="science" title="Science (3)">Science</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="world" title="World &amp; Graphs (4)">World &amp; Graphs</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="chronicle" title="Chronicle (5)">Chronicle</button>
+        </nav>
+
+        <div class="tab-panes">
+          <section class="tab-pane active" id="tab-economy" role="tabpanel"></section>
+          <section class="tab-pane" id="tab-generals" role="tabpanel"></section>
+          <section class="tab-pane" id="tab-science" role="tabpanel"></section>
+          <section class="tab-pane" id="tab-world" role="tabpanel"></section>
+          <section class="tab-pane" id="tab-chronicle" role="tabpanel"></section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar" id="statusbar">
+      Welcome to The General! Plan your harvest, science &amp; generals, then press End Turn (F9).
+    </footer>
+  </div>
+
+  <!-- Modal Host -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-dialog" class="modal-dialog"></div>
+  </div>
+
+  <!-- Core Simulation Engine -->
+  <script src="js/core/rng.js"></script>
+  <script src="js/core/types.js"></script>
+  <script src="js/core/gameData.js"></script>
+  <script src="js/core/worldMap.js"></script>
+  <script src="js/core/economy.js"></script>
+  <script src="js/core/combat.js"></script>
+  <script src="js/core/aiController.js"></script>
+  <script src="js/core/gameEngine.js"></script>
+  <script src="js/core/serialization.js"></script>
+
+  <!-- UI Components -->
+  <script src="js/ui/themeHelper.js"></script>
+  <script src="js/ui/mapCanvas.js"></script>
+  <script src="js/ui/chartCanvas.js"></script>
+  <script src="js/ui/economyPanel.js"></script>
+  <script src="js/ui/generalsPanel.js"></script>
+  <script src="js/ui/sciencePanel.js"></script>
+  <script src="js/ui/worldPanel.js"></script>
+  <script src="js/ui/logPanel.js"></script>
+  <script src="js/ui/modals.js"></script>
+  <script src="js/ui/mainApp.js"></script>
+</body>
+</html>
